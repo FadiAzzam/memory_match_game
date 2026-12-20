@@ -1,7 +1,9 @@
-# Pairs – a calm matching game
+# Pairadise – a calm matching game
 
-> **Working title.** The final brand name is still open. Avoid "Memory" in the name: it is a
-> registered Ravensburger trademark for games. The name lives in one place: `src/config.ts`.
+> **Name status.** "Pairadise" was chosen after web searches found no existing game with that name.
+> A formal trademark search (DPMA / EUIPO via TMview) and a domain check are still to do before launch.
+> Never use "Memory" in the name or marketing: it is a registered Ravensburger trademark for games.
+> The name is set in `src/config.ts`, `index.html` and `public/manifest.webmanifest`.
 
 A relaxing pairs-matching game for the web: turn over two cards, find matching pairs, collect stars.
 It is built web-first so the same build can run on its own website, inside web-game portals and,
@@ -92,7 +94,7 @@ to the game.
 
 ## Not done yet (needs product decisions)
 
-- Final name, logo and portal thumbnails
+- Trademark and domain check for "Pairadise"; final logo and portal thumbnails
 - Portal or ad adapter (CrazyGames / Poki / own site with AdSense), plus a consent banner where ads require one
 - Hosting and domain, and legal pages (Impressum, privacy policy) for an own site with ads
 - Privacy-friendly analytics to measure retention and play time

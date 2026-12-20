@@ -1,5 +1,5 @@
-/** Working title. Replace once the brand name is decided (avoid "Memory": it is a Ravensburger trademark). */
-export const GAME_NAME = "Pairs";
+/** Brand name. Never use "Memory" in the name or marketing: it is a Ravensburger trademark for games. */
+export const GAME_NAME = "Pairadise";
 export const GAME_TAGLINE = "A calm matching game";
 
 /** Public URL appended to Daily share texts. Leave empty until the game has a public home. */

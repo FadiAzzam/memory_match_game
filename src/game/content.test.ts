@@ -108,8 +108,8 @@ describe("daily challenge", () => {
   });
 
   it("builds a spoiler-free share text", () => {
-    const text = shareText({ gameName: "Pairs", day: 7, stars: 2, moves: 19, timeMs: 75_000 });
-    expect(text).toBe("Pairs · Daily #7\n⭐⭐☆ 19 moves · 1:15");
+    const text = shareText({ gameName: "Pairadise", day: 7, stars: 2, moves: 19, timeMs: 75_000 });
+    expect(text).toBe("Pairadise · Daily #7\n⭐⭐☆ 19 moves · 1:15");
   });
 });
 
