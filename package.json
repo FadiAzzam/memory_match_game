@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:crazygames": "tsc -b && vite build --mode crazygames",
+    "build:crazygames:basic": "tsc -b && vite build --mode crazygames-basic",
     "preview": "vite preview",
+    "preview:crazygames": "vite preview --outDir dist-crazygames",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run build:crazygames",
     "deploy": "npm run build && gh-pages -d dist"
   },
   "dependencies": {

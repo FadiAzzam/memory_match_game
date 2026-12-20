@@ -56,7 +56,7 @@ export function Stars({ count, size = "size-6", animate = false }: { count: numb
 
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex min-w-16 flex-col items-center rounded-xl bg-surface px-3 py-1 shadow-sm ring-1 ring-line">
+    <div className="flex min-w-14 flex-col items-center rounded-xl bg-surface px-2 py-1 shadow-sm ring-1 ring-line sm:min-w-16 sm:px-3">
       <span className="text-[0.7rem] font-medium tracking-wide text-muted uppercase">{label}</span>
       <span className="text-lg leading-tight font-bold tabular-nums">{value}</span>
     </div>

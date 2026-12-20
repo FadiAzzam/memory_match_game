@@ -6,14 +6,20 @@
 let context: AudioContext | null = null;
 let soundOn = true;
 let hapticsOn = true;
+/** Set by the platform: an ad is playing or the portal muted the game. Overrides the sound setting. */
+let platformMuted = false;
 
 export function setFeedbackPreferences(options: { sound: boolean; haptics: boolean }): void {
   soundOn = options.sound;
   hapticsOn = options.haptics;
 }
 
+export function setPlatformMuted(muted: boolean): void {
+  platformMuted = muted;
+}
+
 function audio(): AudioContext | null {
-  if (!soundOn || typeof window === "undefined") return null;
+  if (!soundOn || platformMuted || typeof window === "undefined") return null;
   if (!context) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
@@ -21,6 +27,21 @@ function audio(): AudioContext | null {
   }
   if (context.state === "suspended") void context.resume();
   return context;
+}
+
+/**
+ * Browsers (WebKit in particular) only start or resume audio inside a user
+ * gesture, and the context is often suspended again when the app returns from
+ * the background. Resuming on every touch/click/key keeps sound working.
+ */
+export function installAudioUnlock(): void {
+  const unlock = () => {
+    const ctx = audio();
+    if (ctx && ctx.state === "suspended") void ctx.resume();
+  };
+  for (const type of ["touchend", "pointerdown", "keydown"] as const) {
+    document.addEventListener(type, unlock, { capture: true, passive: true });
+  }
 }
 
 function tone(frequency: number, startOffset: number, duration: number, options: { type?: OscillatorType; gain?: number; endFrequency?: number } = {}): void {

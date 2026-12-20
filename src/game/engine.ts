@@ -23,7 +23,8 @@ export type GameEvent =
   | { readonly kind: "none" }
   | { readonly kind: "flip"; readonly index: number }
   | { readonly kind: "match"; readonly indices: readonly [number, number]; readonly symbol: number; readonly won: boolean }
-  | { readonly kind: "mismatch"; readonly indices: readonly [number, number] };
+  | { readonly kind: "mismatch"; readonly indices: readonly [number, number] }
+  | { readonly kind: "hint"; readonly indices: readonly [number, number] };
 
 export interface GameState {
   readonly cards: readonly Card[];
@@ -46,7 +47,9 @@ export interface GameState {
 
 export type GameAction =
   | { readonly type: "flip"; readonly index: number }
-  | { readonly type: "hideMismatch"; readonly mismatchId: number };
+  | { readonly type: "hideMismatch"; readonly mismatchId: number }
+  /** Shows a hidden pair to the player (the UI turns it over briefly) for a move penalty. */
+  | { readonly type: "hint"; readonly indices: readonly [number, number]; readonly cost: number };
 
 /** `symbols` is the full, already shuffled card layout (every symbol twice). */
 export function createGame(symbols: readonly number[]): GameState {
@@ -93,6 +96,20 @@ function hidePicks(state: GameState): GameState {
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
+    case "hint": {
+      if (isWon(state)) return state;
+      const [a, b] = action.indices;
+      const first = state.cards[a];
+      const second = state.cards[b];
+      const valid = a !== b && first?.state === "hidden" && second?.state === "hidden" && first.symbol === second.symbol;
+      if (!valid) return state;
+      return {
+        ...state,
+        moves: state.moves + Math.max(0, action.cost),
+        lastEvent: { kind: "hint", indices: [a, b] },
+        eventSeq: state.eventSeq + 1,
+      };
+    }
     case "hideMismatch": {
       if (!state.pendingMismatch || action.mismatchId !== state.mismatchId) return state;
       return hidePicks(state);

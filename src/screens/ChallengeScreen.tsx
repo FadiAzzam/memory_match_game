@@ -13,7 +13,7 @@ import { createGame } from "../game/engine";
 import { randomSeed, seededRng } from "../game/rng";
 import { useMemoryGame } from "../hooks/useMemoryGame";
 import { useStopwatch } from "../hooks/useStopwatch";
-import { naturalBreak, platform } from "../platform/platform";
+import { naturalBreak, noteRewardedAd, platform, showRewardedAd } from "../platform/platform";
 import { withChallengeRun } from "../state/save";
 import { updateSave, useSave } from "../state/store";
 
@@ -42,19 +42,22 @@ export function ChallengeScreen({ onExit }: { onExit: () => void }) {
   };
 
   const endRun = () => {
+    if (score > bestBefore) platform.happyMoment();
     updateSave((s) => withChallengeRun(s, score, round));
     setPhase("over");
   };
 
   const onTimeUp = () => {
     feedback.timeUp();
-    if (platform.supportsRewarded && !usedContinue) setPhase("continue-offer");
-    else endRun();
+    if (platform.canOfferRewarded() && !usedContinue) {
+      noteRewardedAd(); // no full-screen ad in the same break as a rewarded offer
+      setPhase("continue-offer");
+    } else endRun();
   };
 
   const watchForMoreTime = async () => {
     setUsedContinue(true);
-    const rewarded = await platform.rewardedBreak();
+    const rewarded = await showRewardedAd();
     if (rewarded) {
       setExtraMs((ms) => ms + REWARDED_EXTRA_MS);
       setPhase("playing");
@@ -77,27 +80,36 @@ export function ChallengeScreen({ onExit }: { onExit: () => void }) {
 
   if (phase === "intro") {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col short:max-w-3xl">
         <TopBar title="Timed Challenge" onBack={onExit} />
-        <main className="flex flex-1 flex-col items-center px-6 pt-8 pb-8 text-center">
-          <div className="grid size-20 place-items-center rounded-3xl bg-accent-soft text-accent">
+        <main className="flex flex-1 flex-col items-center px-6 pt-8 pb-8 text-center short:grid short:grid-cols-2 short:content-center short:gap-x-8 short:pt-0 short:pb-4">
+          <div className="flex flex-col items-center">
+          <div className="grid size-20 place-items-center rounded-3xl bg-accent-soft text-accent short:size-16">
             <Icon name="timer" className="size-10" />
           </div>
-          <h2 className="mt-5 text-2xl font-extrabold">Beat the clock</h2>
-          <ul className="mt-4 space-y-2 text-left text-lg text-muted">
+          <h2 className="mt-5 text-2xl font-extrabold short:mt-3">Beat the clock</h2>
+          {save.challenge.bestScore > 0 && (
+            <p className="mt-2 hidden text-lg short:block">
+              Your best: <strong>{save.challenge.bestScore}</strong> points (round {save.challenge.bestRound})
+            </p>
+          )}
+          </div>
+          <div className="flex w-full flex-col items-center">
+          <ul className="mt-4 space-y-2 text-left text-lg text-muted short:mt-0 short:space-y-1 short:text-base">
             <li>• Clear each board before the time runs out.</li>
             <li>• Matches in a row multiply your points (up to ×5).</li>
             <li>• Time left over becomes bonus points.</li>
             <li>• The clock starts with your first card.</li>
           </ul>
           {save.challenge.bestScore > 0 && (
-            <p className="mt-6 text-lg">
+            <p className="mt-6 text-lg short:hidden">
               Your best: <strong>{save.challenge.bestScore}</strong> points (round {save.challenge.bestRound})
             </p>
           )}
-          <Button variant="primary" icon="play" className="mt-8 w-full" onClick={start} autoFocus>
+          <Button variant="primary" icon="play" className="mt-8 w-full short:mt-5" onClick={start} autoFocus>
             Start
           </Button>
+          </div>
         </main>
       </div>
     );
@@ -136,11 +148,13 @@ export function ChallengeScreen({ onExit }: { onExit: () => void }) {
 
       <Dialog open={phase === "continue-offer"} title="Time's up!">
         <p className="mt-2 text-muted">Watch a short ad to get {REWARDED_EXTRA_MS / 1000} more seconds?</p>
-        <div className="mt-5 grid gap-2">
-          <Button variant="primary" onClick={watchForMoreTime} autoFocus>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Button icon="video" onClick={watchForMoreTime}>
             +{REWARDED_EXTRA_MS / 1000} seconds
           </Button>
-          <Button onClick={endRun}>No thanks</Button>
+          <Button onClick={endRun} autoFocus>
+            No thanks
+          </Button>
         </div>
       </Dialog>
 

@@ -1,5 +1,5 @@
 import { expect, test as base } from "@playwright/test";
-import { readCards, SAVE_KEY, saveWithLevelsDone, solveBoard } from "./helpers";
+import { openMenu, readCards, SAVE_KEY, saveWithLevelsDone, solveBoard } from "./helpers";
 
 /** Every test fails if the page throws an uncaught error. */
 const test = base.extend<{ pageErrors: string[] }>({
@@ -14,9 +14,9 @@ const test = base.extend<{ pageErrors: string[] }>({
   ],
 });
 
-test("plays the first level, earns stars and unlocks the next one", async ({ page }) => {
+test("new players start in the first level, earn stars and unlock the next one", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /^Play/ }).click();
+  await expect(page.getByRole("heading", { name: "Level 1-1" })).toBeVisible();
   await expect(page.getByText("Tap two cards to find a matching pair.")).toBeVisible();
 
   await solveBoard(page);
@@ -52,7 +52,7 @@ test("rapid clicking never shows more than two unmatched cards and cannot finish
 });
 
 test("daily challenge resumes after leaving and records a single result", async ({ page }) => {
-  await page.goto("./");
+  await openMenu(page);
   await page.getByRole("button", { name: /Daily Challenge/ }).click();
   const cards = page.locator("button.card");
   await expect(cards).toHaveCount(20);
@@ -73,7 +73,7 @@ test("daily challenge resumes after leaving and records a single result", async 
 });
 
 test("timed challenge scores a cleared round", async ({ page }) => {
-  await page.goto("./");
+  await openMenu(page);
   await page.getByRole("button", { name: /Timed Challenge/ }).click();
   await page.getByRole("button", { name: "Start" }).click();
   await solveBoard(page);
@@ -84,9 +84,27 @@ test("timed challenge scores a cleared round", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Round 2" })).toBeVisible();
 });
 
+test("a hint shows one pair briefly, costs two moves, then needs a wait", async ({ page }) => {
+  await page.addInitScript(([key, save]) => localStorage.setItem(key, save), [SAVE_KEY, saveWithLevelsDone(5)] as const);
+  await page.goto("./");
+  await page.getByRole("button", { name: /All levels/ }).click();
+  await page.getByRole("button", { name: /^Level 1-6/ }).click();
+  await expect(page.locator("button.card")).toHaveCount(12);
+
+  await page.getByRole("button", { name: /^Hint: show one pair/ }).click();
+  const peeking = page.locator('button.card[data-peek="true"]');
+  await expect(peeking).toHaveCount(2);
+  const names = await peeking.evaluateAll((cards) => cards.map((c) => c.getAttribute("aria-label")?.split(", ")[1]));
+  expect(names[0]).toBe(names[1]);
+  await expect(page.getByText("Moves", { exact: true }).locator("..")).toContainText("2");
+
+  // The pair turns face down again; the web build has no ads, so the next hint needs a wait.
+  await expect(peeking).toHaveCount(0, { timeout: 3000 });
+  await expect(page.getByRole("button", { name: /^Next hint in \d+ seconds/ })).toBeDisabled();
+});
+
 test("cards work with the keyboard", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /^Play/ }).click();
   const first = page.locator("button.card").first();
   await first.focus();
   await page.keyboard.press("Enter");

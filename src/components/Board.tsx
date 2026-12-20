@@ -8,6 +8,8 @@ interface CardProps {
   index: number;
   symbol: CardSymbol;
   state: CardState;
+  /** Face down, but shown for a moment by a hint. */
+  peeking: boolean;
   mismatch: boolean;
   disabled: boolean;
   focusable: boolean;
@@ -16,16 +18,23 @@ interface CardProps {
   setRef: (index: number, element: HTMLButtonElement | null) => void;
 }
 
-const Card = memo(function Card({ index, symbol, state, mismatch, disabled, focusable, onFlip, onFocusCard, setRef }: CardProps) {
+const Card = memo(function Card({ index, symbol, state, peeking, mismatch, disabled, focusable, onFlip, onFocusCard, setRef }: CardProps) {
   const position = `Card ${index + 1}`;
   const label =
-    state === "hidden" ? `${position}, face down` : state === "matched" ? `${position}, ${symbol.name}, matched` : `${position}, ${symbol.name}`;
+    state === "matched"
+      ? `${position}, ${symbol.name}, matched`
+      : state === "revealed"
+        ? `${position}, ${symbol.name}`
+        : peeking
+          ? `${position}, ${symbol.name}, hint`
+          : `${position}, face down`;
   return (
     <button
       ref={(element) => setRef(index, element)}
       type="button"
       className="card size-full"
-      data-state={state}
+      data-state={peeking && state === "hidden" ? "revealed" : state}
+      data-peek={peeking && state === "hidden" ? "true" : undefined}
       data-mismatch={mismatch ? "true" : undefined}
       aria-label={label}
       aria-disabled={disabled || state !== "hidden"}
@@ -56,7 +65,20 @@ const Card = memo(function Card({ index, symbol, state, mismatch, disabled, focu
  * Lays the cards out as large as possible inside the available space (no
  * scrolling, even for 30 cards on a phone) and supports arrow-key navigation.
  */
-export function Board({ game, deck, disabled = false, onFlip }: { game: GameState; deck: Deck; disabled?: boolean; onFlip: (index: number) => void }) {
+export function Board({
+  game,
+  deck,
+  disabled = false,
+  peek = null,
+  onFlip,
+}: {
+  game: GameState;
+  deck: Deck;
+  disabled?: boolean;
+  /** Card indices shown briefly by a hint. */
+  peek?: readonly number[] | null;
+  onFlip: (index: number) => void;
+}) {
   const areaRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(areaRef);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -111,6 +133,7 @@ export function Board({ game, deck, disabled = false, onFlip }: { game: GameStat
                 index={index}
                 symbol={deck.symbols[card.symbol] ?? { glyph: "?", name: "unknown" }}
                 state={card.state}
+                peeking={peek?.includes(index) ?? false}
                 mismatch={mismatched?.has(index) ?? false}
                 disabled={disabled}
                 focusable={index === focusIndex}

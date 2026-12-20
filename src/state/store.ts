@@ -1,40 +1,40 @@
 import { useSyncExternalStore } from "react";
+import { platform } from "../platform/platform";
 import { DEFAULT_SAVE, parseSave, SAVE_KEY, type SaveData } from "./save";
 
 /**
- * Tiny external store around SaveData. localStorage can be unavailable
- * (private browsing, sandboxed iframes on game portals); the game then keeps
- * working with in-memory progress for the session.
+ * Tiny external store around SaveData. It reads and writes through the
+ * platform's storage: localStorage on the web, cloud saves on CrazyGames.
+ * Loading is lazy so it happens after the platform has been initialised.
  */
 
-function readStorage(): string | null {
-  try {
-    return window.localStorage.getItem(SAVE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStorage(value: string): void {
-  try {
-    window.localStorage.setItem(SAVE_KEY, value);
-  } catch {
-    // Storage full or blocked: progress stays in memory for this session.
-  }
-}
-
-let current: SaveData = typeof window === "undefined" ? DEFAULT_SAVE : parseSave(readStorage());
+let current: SaveData | null = null;
 const listeners = new Set<() => void>();
 
+function load(): SaveData {
+  if (typeof window === "undefined") return DEFAULT_SAVE;
+  try {
+    return parseSave(platform.storage.getItem(SAVE_KEY));
+  } catch {
+    return DEFAULT_SAVE;
+  }
+}
+
 export function getSave(): SaveData {
+  current ??= load();
   return current;
 }
 
 export function updateSave(change: (save: SaveData) => SaveData): void {
-  const next = change(current);
-  if (next === current) return;
+  const previous = getSave();
+  const next = change(previous);
+  if (next === previous) return;
   current = next;
-  writeStorage(JSON.stringify(current));
+  try {
+    platform.storage.setItem(SAVE_KEY, JSON.stringify(next));
+  } catch {
+    // Keep the in-memory copy for this session.
+  }
   listeners.forEach((listener) => listener());
 }
 

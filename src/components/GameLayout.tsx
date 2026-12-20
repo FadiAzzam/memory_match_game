@@ -30,7 +30,7 @@ export function GameLayout({
   return (
     <div className="mx-auto flex h-dvh w-full max-w-5xl flex-col">
       {top}
-      <div className="flex flex-wrap items-center justify-center gap-2 px-3 pt-2 pb-1">{stats}</div>
+      <div className="flex flex-wrap items-center justify-center gap-1.5 px-3 pt-2 pb-1 sm:gap-2">{stats}</div>
       {hint && <p className="px-4 pt-1 text-center text-base text-muted">{hint}</p>}
       <main className="flex min-h-0 flex-1 flex-col px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{children}</main>
       <p aria-live="polite" className="sr-only">

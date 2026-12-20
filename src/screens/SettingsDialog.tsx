@@ -3,6 +3,7 @@ import { supportsVibration } from "../audio/feedback";
 import { Button, Dialog } from "../components/ui";
 import type { Settings, ThemeSetting } from "../state/save";
 import { resetSave, updateSave, useSave } from "../state/store";
+import { platform } from "../platform/platform";
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
   return (
@@ -75,7 +76,9 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
           )}
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted">Progress and settings are stored only in this browser. Nothing is sent to a server.</p>
+      <p className="mt-2 text-sm text-muted">
+        {platform.name === "web" ? "Progress and settings are stored only in this browser. Nothing is sent to a server." : platform.saveNote}
+      </p>
       <Button variant="primary" className="mt-4 w-full" onClick={onClose}>
         Done
       </Button>

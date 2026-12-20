@@ -60,6 +60,15 @@ export async function solveBoard(page: Page): Promise<void> {
   throw new Error("Board was not solved");
 }
 
+/** Opens the main menu. Brand-new players start inside level 1-1, so step back once. */
+export async function openMenu(page: Page): Promise<void> {
+  await page.goto("./");
+  const heading = page.locator("h1").first();
+  await heading.waitFor();
+  if ((await heading.textContent()) === "Level 1-1") await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: /Daily Challenge/ }).waitFor();
+}
+
 /** Save data with the first `count` levels completed, so later levels are unlocked. */
 export function saveWithLevelsDone(count: number): string {
   const decks = ["fruits", "animals", "ocean", "nature", "food", "travel", "games", "studio"];

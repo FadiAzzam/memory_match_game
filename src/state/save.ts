@@ -166,6 +166,11 @@ export function withChallengeRun(save: SaveData, score: number, round: number): 
 
 // ---- Derived values ----
 
+/** Nothing played yet: the game opens straight into the first level. */
+export function isNewPlayer(save: SaveData): boolean {
+  return Object.keys(save.levels).length === 0 && Object.keys(save.daily.results).length === 0 && save.challenge.runs === 0 && save.daily.inProgress === null;
+}
+
 export function isLevelUnlocked(save: SaveData, index: number): boolean {
   if (index <= 0) return true;
   const previous = LEVELS[index - 1];

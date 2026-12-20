@@ -9,5 +9,10 @@ export function announcementFor(game: GameState, deck: Deck): string {
     return event.won ? `Match: ${name}. All pairs found!` : `Match: ${name}. ${game.matchedPairs} of ${game.totalPairs} pairs found.`;
   }
   if (event.kind === "mismatch") return "No match.";
+  if (event.kind === "hint") {
+    const symbol = game.cards[event.indices[0]]?.symbol;
+    const name = (symbol !== undefined ? deck.symbols[symbol]?.name : undefined) ?? "matching";
+    return `Hint: the two ${name} cards are shown for a moment, cards ${event.indices[0] + 1} and ${event.indices[1] + 1}.`;
+  }
   return "";
 }

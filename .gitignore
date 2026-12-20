@@ -3,6 +3,7 @@
 
 # build output
 /dist
+/dist-crazygames
 *.tsbuildinfo
 
 # test output

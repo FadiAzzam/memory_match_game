@@ -15,12 +15,16 @@ export function useMemoryGame(initial: GameState | (() => GameState)) {
 
   const event = state.lastEvent;
   useEffect(() => {
-    if (event.kind === "flip") feedback.flip();
+    if (event.kind === "flip" || event.kind === "hint") feedback.flip();
     else if (event.kind === "mismatch") feedback.mismatch();
     else if (event.kind === "match") (event.won ? feedback.win : feedback.match)();
   }, [event]);
 
   const flip = useCallback((index: number) => dispatch({ type: "flip", index }), []);
+  const hint = useCallback(
+    (indices: readonly [number, number], cost: number) => dispatch({ type: "hint", indices, cost }),
+    [],
+  );
 
-  return { state, flip, won: isWon(state), started: state.eventSeq > 0 };
+  return { state, flip, hint, won: isWon(state), started: state.eventSeq > 0 };
 }
