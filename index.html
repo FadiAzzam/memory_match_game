@@ -1,1 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/memory_match_game/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/memory_match_game/logo192.png"/><link rel="manifest" href="/memory_match_game/manifest.json"/><title>Memory Game</title><script defer="defer" src="/memory_match_game/static/js/main.69aba861.js"></script><link href="/memory_match_game/static/css/main.e10abb37.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pairs – a calm matching game</title>
+    <meta name="description" content="A calm matching game: find pairs, collect stars across 48 themed levels, and play a new Daily Challenge every day." />
+    <meta name="theme-color" content="#f6f3ee" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:title" content="Pairs – a calm matching game" />
+    <meta property="og:description" content="Find matching pairs, collect stars, and play a new Daily Challenge every day." />
+    <meta property="og:type" content="website" />
+    <script>
+      // Apply the saved theme before first paint to avoid a light/dark flash.
+      try {
+        var theme = (JSON.parse(localStorage.getItem("pairs-game.save") || "{}").settings || {}).theme;
+        if (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-CPgnFGsh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CBWsMaMU.css">
+  </head>
+  <body>
+    <noscript>This game needs JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
