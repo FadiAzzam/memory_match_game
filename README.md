@@ -17,6 +17,11 @@ later, wrapped as an Android app.
 | **Daily Challenge** | One 10-pair board per day, identical for every player. Shareable text result, streaks, and resume if you leave. |
 | **Timed Challenge** | Growing boards against the clock. Matches in a row multiply points (up to ×5), and leftover time becomes bonus points. |
 
+- **Hints** (Levels only): a hidden pair is shown for a moment, costing +2 moves. The first hint per
+  board is free. After that, players wait for the next free hint or, on platforms with ads, watch an
+  optional ad.
+- **New players** start directly in level 1-1; returning players see the menu.
+
 - **Stars** are calibrated by simulation. A careful player (one who forgets ~10% of seen cards) lands
   near the 3-star line: 3★ at ≤ 1.8 moves per pair, 2★ at ≤ 2.6 moves per pair.
 - **Fits every screen**: the largest board (30 cards) fits a 320 × 568 phone without scrolling.
@@ -44,6 +49,10 @@ npm run dev        # http://localhost:5173
 | `npm test` | Unit tests (Vitest) for rules, content, scoring, save data and ad pacing |
 | `npm run e2e` | Browser tests (Playwright) on desktop and phone. Run `npx playwright install chromium` once first. |
 | `npm run check` | Type-check, lint, unit tests and build in one go |
+| `npm run build:crazygames` | CrazyGames build to `dist-crazygames/`: SDK, ads, cloud saves (Full Launch) |
+| `npm run build:crazygames:basic` | Same, without rewarded-ad offers, for Basic Launch (ads are off there) |
+| `npm run preview:crazygames` | Serve the CrazyGames build. On localhost the SDK runs in its test mode. |
+| `npm run store-assets` | Render the store covers and record the preview videos (needs `npm run build` and ffmpeg) |
 | `npm run deploy` | Build and publish `dist/` to the `gh-pages` branch (GitHub Pages) |
 
 CI (`.github/workflows/ci.yml`) runs all of the above on every push.
@@ -70,19 +79,26 @@ won only when **every** card is matched. Flipping a new card immediately hides a
 so fast players are never blocked. The tests cover the 2023 prototype's bugs (the spam-click win,
 more than two cards face up, and stale timers).
 
-### Ads and portals
+### Platforms, ads and portals
 
-Game code never talks to an ad network directly. It calls `platform` in
-`src/platform/platform.ts`:
+Game code never talks to an ad network or portal directly. It uses `platform` from
+`src/platform/platform.ts`; the adapter is chosen at build time, so the web build contains no portal code.
 
-- `gameplayStart()` / `gameplayStop()` when a board becomes active or ends
-- `naturalBreak()` between levels or rounds, which may show a full-screen ad if `adPacing.ts` allows it
-  (not in the first 3 minutes, at most every 3 minutes, and only after 3 finished boards)
-- `rewardedBreak()` for the optional "+15 seconds" offer in the Timed Challenge
+| Adapter | Build | What it does |
+|---|---|---|
+| `web.ts` | `npm run build` | No ads; progress in `localStorage` |
+| `crazygames.ts` | `npm run build:crazygames[:basic]` | CrazyGames HTML5 SDK v3 (loaded by a `<script>` in `<head>`): loading and gameplay events, midgame and rewarded ads, audio muted during ads and when the portal mutes the game, cloud saves through the Data module (with migration from `localStorage`), happytime, and completion percentage |
 
-The default adapter does nothing, so the current build is completely ad-free. Adding a portal
-(e.g. the CrazyGames SDK) or Google's H5 Games Ads means writing one new adapter, with no changes
-to the game.
+Ad rules live in one place:
+- `naturalBreak()` runs between levels or rounds and may show a full-screen ad if `adPacing.ts` allows
+  it: not in the first 3 minutes, at most every 3 minutes, and after 3 finished boards. It is never shown
+  in the same break as a rewarded offer.
+- `showRewardedAd()` handles optional rewards (a hint, or "+15 seconds" in the Timed Challenge). The
+  reward is granted only when the ad finishes. After an `adsDisabled` error, offers are hidden for the
+  rest of the session.
+- While any ad is requested or playing, a modal overlay blocks all input.
+
+Store assets and the submission texts are in `marketing/` (see `marketing/crazygames-listing.md`).
 
 ## Content notes
 
@@ -94,7 +110,8 @@ to the game.
 
 ## Not done yet (needs product decisions)
 
-- Trademark and domain check for "Pairadise"; final logo and portal thumbnails
-- Portal or ad adapter (CrazyGames / Poki / own site with AdSense), plus a consent banner where ads require one
+- Trademark and domain check for "Pairadise"
+- Create the CrazyGames developer account and submit the Basic Launch build (see `marketing/crazygames-listing.md`)
+- For an own site with ads: an ad adapter (e.g. AdSense H5 Games Ads) plus a certified consent banner
 - Hosting and domain, and legal pages (Impressum, privacy policy) for an own site with ads
 - Privacy-friendly analytics to measure retention and play time

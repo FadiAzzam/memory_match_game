@@ -71,7 +71,7 @@ export function HomeScreen({
 
       <header className="mt-2 flex flex-col items-center text-center short:mt-0 short:flex-1">
         <Logo className="size-20 short:size-16" />
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{GAME_NAME}</h1>
+        <h1 className="mt-2 font-brand text-5xl font-bold tracking-tight text-accent-strong dark:text-ink">{GAME_NAME}</h1>
         <p className="mt-1 text-lg text-muted">{GAME_TAGLINE}</p>
       </header>
 

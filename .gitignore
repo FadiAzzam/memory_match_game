@@ -6,6 +6,9 @@
 /dist-crazygames
 *.tsbuildinfo
 
+# generated store videos (covers are committed)
+/marketing/out
+
 # test output
 /coverage
 /playwright-report
